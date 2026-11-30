@@ -1,0 +1,46 @@
+Replace later: App Name
+Replace later: App Name is an app to help users build better study habits
+Backend repo: https://github.com/rzli2106/HackChallenge
+Replace later: IOS repo: [frontend repo link]
+Replace later: Screenshots with highlighted features
+
+Replace later [App name] is a study app designed to help students stay focused and build consistent study habits. The app contains a Pomodoro timer, a study calendar, streak tracking, and a bear mascot that changes as users' streak progresses
+
+The backend currently supports, creating users, recording study sessions, getitng users and their study sessions, and deleting sessions.
+
+Backend requirements:
+At least 4 routes (1 must be GET, 1 must be POST, 1 must be DELETE):
+    Four routes supporting creating users, getting users and their study sessions, recording sessions, and deleting sessions. There are 2 POST, 1 GET, and 1 DELETE route. 
+At least 2 tables in database with a relationship between them:
+    The database contains users and study_sessions. Each study_session references users through user_id as the foreign key. This is a one to many relationship because one user can have many study_sessions
+API specification explaining each implemented route:
+    There is a short API specification that explains each of the routes in app.py
+
+Replace later:
+IOS requirements:
+Multiple screens that you can navigate between:
+    ...
+At least one scrollable view.
+    ...
+Networking integration with a backend API.
+    ...
+
+Replace later:
+Design requirements:
+Low fidelity sketches of design
+    ...
+Medium fidelity explorations of multiple flows in Figma
+    ...
+High fidelity prototype in Figma
+    ...
+UI design kit/design system in Figma
+    ...
+
+
+Backend: Richard and Anthony 
+Frontend: Ashley, Allison, and 'whoever 929 is'
+Design: Stephanie
+
+
+
+
