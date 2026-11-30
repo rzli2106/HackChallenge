@@ -1,4 +1,5 @@
-Replace later: App Name
+# Replace later: App Name
+
 Replace later: App Name is an app to help users build better study habits
 Backend repo: https://github.com/rzli2106/HackChallenge
 Replace later: IOS repo: [frontend repo link]
@@ -8,7 +9,7 @@ Replace later [App name] is a study app designed to help students stay focused a
 
 The backend currently supports, creating users, recording study sessions, getitng users and their study sessions, and deleting sessions.
 
-Backend requirements:
+# Backend requirements:
 At least 4 routes (1 must be GET, 1 must be POST, 1 must be DELETE):
     Four routes supporting creating users, getting users and their study sessions, recording sessions, and deleting sessions. There are 2 POST, 1 GET, and 1 DELETE route. 
 At least 2 tables in database with a relationship between them:
@@ -17,7 +18,7 @@ API specification explaining each implemented route:
     There is a short API specification that explains each of the routes in app.py
 
 Replace later:
-IOS requirements:
+# IOS requirements:
 Multiple screens that you can navigate between:
     ...
 At least one scrollable view.
@@ -26,7 +27,7 @@ Networking integration with a backend API.
     ...
 
 Replace later:
-Design requirements:
+# Design requirements:
 Low fidelity sketches of design
     ...
 Medium fidelity explorations of multiple flows in Figma
@@ -37,9 +38,9 @@ UI design kit/design system in Figma
     ...
 
 
-Backend: Richard and Anthony 
-Frontend: Ashley, Allison, and 'whoever 929 is'
-Design: Stephanie
+# Backend: Richard and Anthony 
+# Frontend: Ashley, Allison, and 'whoever 929 is'
+# Design: Stephanie
 
 
 
