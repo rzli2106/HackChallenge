@@ -37,10 +37,10 @@ High fidelity prototype in Figma
 UI design kit/design system in Figma
     ...
 
-
-# Backend: Richard and Anthony 
-# Frontend: Ashley, Allison, and 'whoever 929 is'
-# Design: Stephanie
+# Team
+Backend: Richard and Anthony 
+Frontend: Ashley, Allison, and 'whoever 929 is'
+Design: Stephanie
 
 
 
