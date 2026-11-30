@@ -1,6 +1,8 @@
 import json
-from src.db import db
-from flask import Flask
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from db import db, User, StudySession
+from flask import Flask, request
 
 
 db_filename = "database.db"
@@ -22,3 +24,130 @@ def success_response(data, code=200):
 
 def failure_response(message, code=404):
     return json.dumps({"error": message}), code
+
+
+@app.route("/api/users/", methods=["POST"])
+def create_user():
+    """Create a user"""
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return failure_response("A JSON object is required", 400)
+
+    name = body.get("name")
+    user_timezone = body.get("timezone", "America/New_York")
+    daily_goal_minutes = body.get("daily_goal_minutes", 120)
+
+    if not isinstance(name, str) or name is None:
+        return failure_response("A nonempty name is required", 400)
+
+    if type(daily_goal_minutes) is not int or daily_goal_minutes <= 0:
+        return failure_response(
+            "daily_goal_minutes must be positive and an integer", 400
+        )
+
+    if not isinstance(user_timezone, str):
+        return failure_response("A valid timezone is required", 400)
+
+    try:
+        ZoneInfo(user_timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        return failure_response("A valid timezone is required", 400)
+
+    user = User(
+        name=name.strip(),
+        timezone=user_timezone,
+        daily_goal_minutes=daily_goal_minutes,
+    )
+
+    db.session.add(user)
+    db.session.commit()
+    return success_response(user.serialize(), 201)
+
+
+@app.route("/api/users/<int:user_id>/", methods=["GET"])
+def get_user(user_id):
+    """Get a user by their user id"""
+    user = User.query.filter_by(id=user_id).first()
+    if user is None:
+        return failure_response("User not found")
+
+    sessions = StudySession.query.filter_by(user_id=user_id).order_by(
+        StudySession.ended_at, StudySession.id
+    ).all()
+
+    response = user.serialize()
+    response["sessions"] = [session.serialize() for session in sessions]
+    return success_response(response)
+
+
+@app.route("/api/users/<int:user_id>/sessions/", methods=["POST"])
+def create_study_session(user_id):
+    """Create a study session for user based on user id"""
+    user = User.query.filter_by(id=user_id).first()
+    if user is None:
+        return failure_response("User not found")
+
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return failure_response("A JSON object is required", 400)
+
+    duration_seconds = body.get("duration_seconds")
+    ended_at = body.get("ended_at")
+
+    if type(duration_seconds) is not int or duration_seconds <= 0:
+        return failure_response(
+            "duration_seconds must be a positive integer", 400
+        )
+
+    if not isinstance(ended_at, str):
+        return failure_response(
+            "ended_at must be an ISO 8601 timestamp with a timezone", 400
+        )
+
+    try:
+        timestamp = (
+            ended_at[:-1] + "+00:00"
+            if ended_at.endswith("Z")
+            else ended_at
+        )
+        parsed_end = datetime.fromisoformat(timestamp)
+
+        if parsed_end.tzinfo is None or parsed_end.utcoffset() is None:
+            raise ValueError("Missing timezone")
+
+        utc_end = parsed_end.astimezone(timezone.utc)
+        study_date = utc_end.astimezone(ZoneInfo(user.timezone)).date()
+
+    except (ValueError, OverflowError, ZoneInfoNotFoundError):
+        return failure_response(
+            "ended_at must be an ISO 8601 timestamp with a valid timezone",
+            400,
+        )
+
+    session = StudySession(
+        user_id=user.id,
+        ended_at=utc_end.replace(tzinfo=None),
+        duration_seconds=duration_seconds,
+        study_date=study_date,
+    )
+
+    db.session.add(session)
+    db.session.commit()
+    return success_response(session.serialize(), 201)
+
+
+@app.route("/api/sessions/<int:session_id>/", methods=["DELETE"])
+def delete_study_session(session_id):
+    """Delete study session by session id"""
+    session = StudySession.query.filter_by(id=session_id).first()
+    if session is None:
+        return failure_response("Study session not found")
+
+    response = session.serialize()
+    db.session.delete(session)
+    db.session.commit()
+    return success_response(response)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8000, debug=False)
