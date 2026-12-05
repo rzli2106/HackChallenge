@@ -29,7 +29,10 @@ Networking integration with a backend API.
 Replace later:
 # Design requirements:
 Low fidelity sketches of design
-    ...
+    <img width="1003" height="694" alt="Screenshot 2026-12-04 at 9 01 24 PM" src="https://github.com/user-attachments/assets/3eb6ee3c-e542-4fe0-8b60-f2dec4213b52" />
+    <img width="1006" height="695" alt="Screenshot 2026-12-04 at 9 01 42 PM" src="https://github.com/user-attachments/assets/f773681a-899a-4805-8a5e-1054b4319ab4" />
+
+
 Medium fidelity explorations of multiple flows in Figma
     ...
 High fidelity prototype in Figma
