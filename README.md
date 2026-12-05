@@ -18,7 +18,7 @@ API specification explaining each implemented route:
     There is a short API specification that explains each of the routes in app.py
 
 # IOS requirements:
-Multiple screens that you can navigate between: home page, timer page, tasks page, profile page At least one scrollable view. tasks page is scrollable Networking integration with a backend API. user page submits get requests to the backend, tasks page submits get and post requests to backend, home page submits get requests to backend
+Multiple screens that you can navigate between: home page, timer page, tasks page, profile page At least one scrollable view. tasks page is scrollable Networking integration with a backend API. user page submits get and post requests to create user and retrieve user stats, timer page submits post requests to log study sessions, home page submits get requests to retrieve user stats
 
 # Design requirements:
 Low fidelity sketches of design
