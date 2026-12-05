@@ -1,11 +1,11 @@
-# Replace later: App Name
+# Study Buddy
 
-Replace later: App Name is an app to help users build better study habits
+Study Buddy is an app to help users build better study habits
 Backend repo: https://github.com/rzli2106/HackChallenge
-Replace later: IOS repo: [frontend repo link]
-Replace later: Screenshots with highlighted features
+IOS repo: https://github.com/allisonz777/HackChallenge-frontend-
+Screenshots with highlighted features
 
-Replace later [App name] is a study app designed to help students stay focused and build consistent study habits. The app contains a Pomodoro timer, a study calendar, streak tracking, and a bear mascot that changes as users' streak progresses
+Study Buddy is a study app designed to help students stay focused and build consistent study habits. The app contains a Pomodoro timer, a study calendar, streak tracking, and a bear mascot that changes as users' streak progresses
 
 The backend currently supports, creating users, recording study sessions, getitng users and their study sessions, and deleting sessions.
 
@@ -17,16 +17,9 @@ At least 2 tables in database with a relationship between them:
 API specification explaining each implemented route:
     There is a short API specification that explains each of the routes in app.py
 
-Replace later:
 # IOS requirements:
-Multiple screens that you can navigate between:
-    ...
-At least one scrollable view.
-    ...
-Networking integration with a backend API.
-    ...
+Multiple screens that you can navigate between: home page, timer page, tasks page, profile page At least one scrollable view. tasks page is scrollable Networking integration with a backend API. user page submits get requests to the backend, tasks page submits get and post requests to backend, home page submits get requests to backend
 
-Replace later:
 # Design requirements:
 Low fidelity sketches of design
     <img width="1003" height="694" alt="Screenshot 2026-12-04 at 9 01 24 PM" src="https://github.com/user-attachments/assets/3eb6ee3c-e542-4fe0-8b60-f2dec4213b52" />
