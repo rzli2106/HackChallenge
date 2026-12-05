@@ -1,7 +1,9 @@
 import json, os
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from db import db, User, StudySession
+from uuid import UUID
+from sqlalchemy.exc import IntegrityError
+from db import db, User, StudySession, SessionDetails
 from flask import Flask, request, jsonify
 from werkzeug.exceptions import HTTPException
 
@@ -150,6 +152,19 @@ def create_study_session(user_id):
             400,
         )
 
+    mode = body.get("mode", "timer")
+    if mode not in ("timer", "stopwatch"):
+        return failure_response("mode must be timer or stopwatch", 400)
+
+    client_id = body.get("client_id")
+    if client_id is not None:
+        if not isinstance(client_id, str):
+            return failure_response("client_id must be a UUID string", 400)
+        try:
+            client_id = str(UUID(client_id))
+        except ValueError:
+            return failure_response("client_id must be a UUID string", 400)
+
     session = StudySession(
         user_id=user.id,
         ended_at=utc_end.replace(tzinfo=None),
@@ -157,8 +172,32 @@ def create_study_session(user_id):
         study_date=study_date,
     )
 
+    session.details = SessionDetails(user_id=user_id, mode=mode, client_id=client_id)
     db.session.add(session)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        if client_id is None:
+            raise
+
+        details = SessionDetails.query.filter_by(
+            user_id=user_id, client_id=client_id
+        ).first()
+        if details is None:
+            raise
+
+        saved = db.session.get(StudySession, details.session_id)
+        if (
+            saved.duration_seconds != duration_seconds
+            or saved.ended_at != utc_end.replace(tzinfo=None)
+            or details.mode != mode
+        ):
+            return failure_response(
+                "client_id already used for different session data", 409
+            )
+        return success_response(saved.serialize())
+
     return success_response(session.serialize(), 201)
 
 
