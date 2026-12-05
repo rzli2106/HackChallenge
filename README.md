@@ -39,7 +39,7 @@ UI design kit/design system in Figma
 
 # Team
 Backend: Richard and Anthony 
-Frontend: Ashley, Allison, and 'whoever 929 is'
+Frontend: Ashley, Allison, and Albert
 Design: Stephanie
 
 
