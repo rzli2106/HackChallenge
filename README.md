@@ -38,7 +38,8 @@ Medium fidelity explorations of multiple flows in Figma
 High fidelity prototype in Figma
     ...
 UI design kit/design system in Figma
-    ...
+    <img width="385" height="617" alt="Screenshot 2026-12-04 at 9 03 08 PM" src="https://github.com/user-attachments/assets/8c766f13-a04a-449b-8e47-db4e97f48963" />
+
 
 # Team
 Backend: Richard and Anthony 
