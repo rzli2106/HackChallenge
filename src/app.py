@@ -1,9 +1,9 @@
-import json
+import json, os
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from db import db, User, StudySession
-from flask import Flask, request
-
+from flask import Flask, request, jsonify
+from werkzeug.exceptions import HTTPException
 
 db_filename = "database.db"
 app = Flask(__name__)
@@ -12,7 +12,6 @@ app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_filename}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ECHO"] = True
-
 db.init_app(app)
 with app.app_context():
     db.create_all()
@@ -26,6 +25,15 @@ def failure_response(message, code=404):
     return json.dumps({"error": message}), code
 
 
+@app.errorhandler(HTTPException)
+def http_error(error):
+    return failure_response(error.description, error.code)
+
+
+def valid_daily_goal(minutes):
+    return type(minutes) is int and 1 <= minutes <= 2**31 - 1
+
+
 @app.route("/api/users/", methods=["POST"])
 def create_user():
     """Create a user"""
@@ -37,12 +45,12 @@ def create_user():
     user_timezone = body.get("timezone", "America/New_York")
     daily_goal_minutes = body.get("daily_goal_minutes", 120)
 
-    if not isinstance(name, str) or name is None:
-        return failure_response("A nonempty name is required", 400)
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
+        return failure_response("name must contain 1 to 200 characters", 400)
 
-    if type(daily_goal_minutes) is not int or daily_goal_minutes <= 0:
+    if not valid_daily_goal(daily_goal_minutes):
         return failure_response(
-            "daily_goal_minutes must be positive and an integer", 400
+            "daily_goal_minutes must be a positive 32-bit integer", 400
         )
 
     if not isinstance(user_timezone, str):
@@ -71,13 +79,37 @@ def get_user(user_id):
     if user is None:
         return failure_response("User not found")
 
-    sessions = StudySession.query.filter_by(user_id=user_id).order_by(
-        StudySession.ended_at, StudySession.id
-    ).all()
+    sessions = (
+        StudySession.query.filter_by(user_id=user_id)
+        .order_by(StudySession.ended_at, StudySession.id)
+        .all()
+    )
 
     response = user.serialize()
     response["sessions"] = [session.serialize() for session in sessions]
     return success_response(response)
+
+
+@app.route("/api/users/<int:user_id>/goal/", methods=["POST"])
+def update_goal(user_id):
+    """Update the user's daily study goal in minutes."""
+    user = User.query.filter_by(id=user_id).first()
+    if user is None:
+        return failure_response("User not found")
+
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return failure_response("A JSON object is required", 400)
+
+    minutes = body.get("daily_goal_minutes")
+    if not valid_daily_goal(minutes):
+        return failure_response(
+            "daily_goal_minutes must be a positive 32-bit integer", 400
+        )
+
+    user.daily_goal_minutes = minutes
+    db.session.commit()
+    return success_response(user.serialize())
 
 
 @app.route("/api/users/<int:user_id>/sessions/", methods=["POST"])
@@ -95,9 +127,7 @@ def create_study_session(user_id):
     ended_at = body.get("ended_at")
 
     if type(duration_seconds) is not int or duration_seconds <= 0:
-        return failure_response(
-            "duration_seconds must be a positive integer", 400
-        )
+        return failure_response("duration_seconds must be a positive integer", 400)
 
     if not isinstance(ended_at, str):
         return failure_response(
@@ -105,11 +135,7 @@ def create_study_session(user_id):
         )
 
     try:
-        timestamp = (
-            ended_at[:-1] + "+00:00"
-            if ended_at.endswith("Z")
-            else ended_at
-        )
+        timestamp = ended_at[:-1] + "+00:00" if ended_at.endswith("Z") else ended_at
         parsed_end = datetime.fromisoformat(timestamp)
 
         if parsed_end.tzinfo is None or parsed_end.utcoffset() is None:
